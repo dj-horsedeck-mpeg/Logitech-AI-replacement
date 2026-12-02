@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Logi AI Prompt Builder — Alternative</title>
+  <meta name="description" content="Local replacement for the retired Logi AI Prompt Builder. Supports OpenAI, Anthropic, and Google Gemini." />
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">🤖</div>
+      <div>
+        <div class="sidebar-logo-text">Logi AI</div>
+        <div class="sidebar-logo-sub">Prompt Builder</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-item active" id="nav-library" onclick="switchTab('library')">
+        <span class="nav-item-icon">📚</span>
+        <span class="nav-label">Library</span>
+      </div>
+      <div class="nav-item" id="nav-run" onclick="switchTab('run')">
+        <span class="nav-item-icon">⚡</span>
+        <span class="nav-label">Quick Run</span>
+      </div>
+      <div class="nav-item" id="nav-history" onclick="switchTab('history')">
+        <span class="nav-item-icon">🕐</span>
+        <span class="nav-label">History</span>
+        <span class="nav-badge" id="history-count" style="display:none">0</span>
+      </div>
+      <div class="nav-item" id="nav-hotkeys" onclick="switchTab('hotkeys')">
+        <span class="nav-item-icon">⌨️</span>
+        <span class="nav-label">Hotkeys</span>
+      </div>
+      <div class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+        <span class="nav-item-icon">⚙️</span>
+        <span class="nav-label">Settings</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="provider-status" onclick="switchTab('settings')" title="Click to change provider/model">
+        <div class="provider-dot off" id="status-dot"></div>
+        <div>
+          <div class="provider-name" id="status-provider">Not configured</div>
+          <div class="provider-change">Click to configure →</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN AREA ═══ -->
+  <main class="main">
+
+    <!-- ──── LIBRARY TAB ──── -->
+    <div class="tab-pane active" id="tab-library">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Prompt Library</div>
+          <div class="page-subtitle">Click ▶ Run on any card to execute it instantly</div>
+        </div>
+        <div class="flex gap-8 items-center">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="library-search" placeholder="Search prompts…" oninput="filterPrompts()" />
+          </div>
+          <button class="btn btn-primary" onclick="openNewPromptModal()">
+            <span>＋</span> New Prompt
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="category-filters">
+        <span class="chip active" data-cat="All" onclick="setCategoryFilter(this)">All</span>
+      </div>
+
+      <div class="prompt-grid" id="prompt-grid">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+
+    <!-- ──── QUICK RUN TAB ──── -->
+    <div class="tab-pane" id="tab-run">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Quick Run</div>
+          <div class="page-subtitle">Paste your text, pick a prompt, and run</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearRun()">🗑 Clear</button>
+      </div>
+
+      <div class="run-layout">
+        <!-- Input Panel -->
+        <div class="run-panel">
+          <div class="panel-head">
+            <span class="panel-head-title">Input Text</span>
+            <button class="btn btn-ghost btn-sm" onclick="pasteFromClipboard()">📋 Paste</button>
+          </div>
+          <div class="panel-body">
+            <textarea class="run-textarea" id="run-input" placeholder="Paste or type the text you want to process…&#10;&#10;Tip: You can also highlight text on your screen, press your Logitech hotkey, and it will open here automatically."></textarea>
+          </div>
+          <div class="run-controls">
+            <select class="prompt-select" id="run-prompt-select">
+              <option value="">— Select a prompt —</option>
+            </select>
+            <button class="btn btn-primary" id="run-btn" onclick="executeRun()">
+              ▶ Run
+            </button>
+          </div>
+        </div>
+
+        <!-- Output Panel -->
+        <div class="run-panel">
+          <div class="panel-head">
+            <span class="panel-head-title">AI Output</span>
+            <button class="btn btn-ghost btn-sm" onclick="copyOutput()" id="copy-output-btn" style="display:none">📋 Copy</button>
+          </div>
+          <div class="panel-body" id="run-output-panel">
+            <div class="output-placeholder">AI response will appear here…</div>
+          </div>
+          <div class="streaming-status" id="streaming-status" style="display:none">
+            <div class="streaming-dot"></div>
+            <span id="streaming-text">Generating…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── HISTORY TAB ──── -->
+    <div class="tab-pane" id="tab-history">
+      <div class="page-header">
+        <div>
+          <div class="page-title">History</div>
+          <div class="page-subtitle">Your last 50 AI runs are saved locally</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="clearHistory()">🗑 Clear All</button>
+      </div>
+      <div class="history-list" id="history-list">
+        <div class="empty-state">
+          <div class="empty-icon">🕐</div>
+          <div class="empty-title">No history yet</div>
+          <div class="empty-desc">Run a prompt and your results will appear here.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── HOTKEYS TAB ──── -->
+    <div class="tab-pane" id="tab-hotkeys">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Hotkey Setup</div>
+          <div class="page-subtitle">Bind your MX Master 3S wheel click to the AI overlay</div>
+        </div>
+        <button class="btn btn-primary" onclick="generateAHKScript()">⬇ Generate AHK Script</button>
+      </div>
+
+      <div class="settings-scroll">
+        <div class="settings-content">
+
+          <div class="alert alert-info">
+            <span class="alert-icon">ℹ️</span>
+            <div class="alert-body">
+              <strong>How Hotkeys Work</strong>
+              This tool generates an <b>AutoHotkey v2</b> script that intercepts your Logitech button and opens the AI overlay.
+              You set the trigger in Logi Options+, and the script catches it.
+              <a href="https://www.autohotkey.com/download/" target="_blank">Download AutoHotkey v2 →</a>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="section-title">Step 1 — Set Up in Logi Options+</div>
+            <div class="alert alert-warning">
+              <span class="alert-icon">🖱️</span>
+              <div class="alert-body">
+                <strong>MX Master 3S — Scroll Wheel Click</strong>
+                In Logi Options+: Open your MX Master 3S → Click on <b>Scroll Wheel</b> → Change action to
+                <b>Keystroke</b> → Set it to <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Alt</kbd>+<kbd>F12</kbd>
+                (or your preferred combo below)
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Trigger Hotkey (must match what you set in Logi Options+)</label>
+              <input class="form-input" type="text" id="ahk-hotkey" value="^+!F12" placeholder="e.g. ^+!F12 = Ctrl+Shift+Alt+F12" />
+              <div class="form-hint">
+                AHK notation: <kbd>^</kbd>=Ctrl &nbsp; <kbd>!</kbd>=Alt &nbsp; <kbd>+</kbd>=Shift &nbsp; <kbd>#</kbd>=Win
+                &nbsp;— Or use <code>MButton</code> to directly intercept the wheel click (replaces normal middle-click)
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="section-title">Step 2 — Prompt Hotkeys (Optional)</div>
+            <div class="hotkey-section" id="hotkey-table">
+              <!-- Rows injected by JS -->
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <div class="section-title">Step 3 — Generate & Run the Script</div>
+            <div class="form-group">
+              <label class="form-label">App URL</label>
+              <input class="form-input" type="text" id="ahk-app-url" value="http://localhost:3000" />
+              <div class="form-hint">Must match the address where this app is running</div>
+            </div>
+            <button class="btn btn-primary mt-8" onclick="generateAHKScript()">⬇ Generate AutoHotkey Script</button>
+            <div class="form-hint mt-4">A <code>.ahk</code> file will be downloaded. Double-click it to run. A tray icon will appear when active.</div>
+
+            <div id="ahk-preview" style="display:none; margin-top:16px">
+              <label class="form-label">Preview</label>
+              <div class="code-block" id="ahk-code"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ──── SETTINGS TAB ──── -->
+    <div class="tab-pane" id="tab-settings">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Settings</div>
+          <div class="page-subtitle">Configure your AI provider and API keys</div>
+        </div>
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Save Settings</button>
+      </div>
+
+      <div class="settings-scroll">
+        <div class="settings-content">
+
+          <!-- Free Tier Banner -->
+          <div class="alert alert-success">
+            <span class="alert-icon">✅</span>
+            <div class="alert-body">
+              <strong>Start for Free — No Payment Needed</strong>
+              Google Gemini (Gemini 3.5 Flash) offers a free tier with generous rate limits.
+              Get your free API key at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a> — no credit card required.
+            </div>
+          </div>
+
+          <!-- Provider Selection -->
+          <div class="settings-section">
+            <div class="section-title">AI Provider</div>
+            <div class="provider-grid">
+              <div class="provider-card selected" id="pcard-gemini" onclick="selectProvider('gemini')">
+                <div class="provider-logo">✨</div>
+                <div class="provider-name">Google Gemini</div>
+                <div class="provider-tier free">✓ Free tier available</div>
+              </div>
+              <div class="provider-card" id="pcard-openai" onclick="selectProvider('openai')">
+                <div class="provider-logo">🌐</div>
+                <div class="provider-name">OpenAI</div>
+                <div class="provider-tier">Pay-per-use (~$0.01/msg)</div>
+              </div>
+              <div class="provider-card" id="pcard-anthropic" onclick="selectProvider('anthropic')">
+                <div class="provider-logo">🔶</div>
+                <div class="provider-name">Anthropic</div>
+                <div class="provider-tier">Pay-per-use (~$0.01/msg)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Gemini Settings -->
+          <div class="settings-section" id="section-gemini">
+            <div class="section-title">Google Gemini</div>
+            <div class="alert alert-info">
+              <span class="alert-icon">🔑</span>
+              <div class="alert-body">
+                Get a free API key at <a href="https://aistudio.google.com/apikey" target="_blank">Google AI Studio</a>.
+                Completely free, no credit card required.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gemini API Key</label>
+              <div class="api-row">
+                <input class="form-input" type="password" id="gemini-key" placeholder="AIzaSy…" />
+                <button class="key-visible-toggle" onclick="toggleKeyVisibility('gemini-key')">👁</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Model</label>
+              <select class="form-select" id="gemini-model">
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Free · Recommended)</option>
+                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Free · Fast)</option>
+                <option value="gemini-3.1-pro">Gemini 3.1 Pro (Free · Advanced)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- OpenAI Settings -->
+          <div class="settings-section" id="section-openai" style="display:none">
+            <div class="section-title">OpenAI / ChatGPT</div>
+            <div class="alert alert-info">
+              <span class="alert-icon">🔑</span>
+              <div class="alert-body">
+                Get your API key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>.
+                GPT-4o mini costs roughly $0.0001 per prompt — very affordable.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">OpenAI API Key</label>
+              <div class="api-row">
+                <input class="form-input" type="password" id="openai-key" placeholder="sk-…" />
+                <button class="key-visible-toggle" onclick="toggleKeyVisibility('openai-key')">👁</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Model</label>
+              <select class="form-select" id="openai-model">
+                <option value="gpt-4o-mini">GPT-4o Mini (Cheapest · Fast)</option>
+                <option value="gpt-4o">GPT-4o (Best Quality)</option>
+                <option value="gpt-4-turbo">GPT-4 Turbo</option>
+                <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Cheapest)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Anthropic Settings -->
+          <div class="settings-section" id="section-anthropic" style="display:none">
+            <div class="section-title">Anthropic / Claude</div>
+            <div class="alert alert-info">
+              <span class="alert-icon">🔑</span>
+              <div class="alert-body">
+                Get your API key at <a href="https://console.anthropic.com/" target="_blank">console.anthropic.com</a>.
+                Note: Anthropic requires the local server (Node.js) to be running — it doesn't support direct browser calls.
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Anthropic API Key</label>
+              <div class="api-row">
+                <input class="form-input" type="password" id="anthropic-key" placeholder="sk-ant-…" />
+                <button class="key-visible-toggle" onclick="toggleKeyVisibility('anthropic-key')">👁</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Model</label>
+              <select class="form-select" id="anthropic-model">
+                <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet (Best)</option>
+                <option value="claude-3-5-haiku-20241022">Claude 3.5 Haiku (Fast · Cheaper)</option>
+                <option value="claude-3-opus-20240229">Claude 3 Opus (Most Powerful)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- General Settings -->
+          <div class="settings-section">
+            <div class="section-title">General</div>
+            <div class="form-group">
+              <label class="form-label">System Persona (Optional)</label>
+              <textarea class="form-input" id="system-prompt" placeholder="e.g. You are a helpful assistant who writes in a professional tone…"></textarea>
+              <div class="form-hint">This is added before every AI request. Leave blank to use provider defaults.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Max Response Length</label>
+              <select class="form-select" id="max-tokens">
+                <option value="1024">Short (~1 paragraph)</option>
+                <option value="2048" selected>Medium (~2–3 paragraphs)</option>
+                <option value="4096">Long (~full page)</option>
+                <option value="8192">Very Long</option>
+              </select>
+            </div>
+          </div>
+
+          <button class="btn btn-primary mt-8" onclick="saveSettings()">💾 Save Settings</button>
+          <button class="btn btn-ghost mt-8" style="margin-left:8px" onclick="testConnection()">🔌 Test Connection</button>
+
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══ NEW / EDIT PROMPT MODAL ═══ -->
+<div class="modal-overlay" id="prompt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">New Prompt</div>
+      <button class="modal-close" onclick="closePromptModal()">✕</button>
+    </div>
+
+    <input type="hidden" id="modal-prompt-id" />
+
+    <div class="form-group">
+      <label class="form-label">Name</label>
+      <input class="form-input" id="modal-name" type="text" placeholder="e.g. Reply to Email" maxlength="50" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Icon (emoji)</label>
+      <input class="form-input" id="modal-icon" type="text" placeholder="✨" maxlength="4" style="width:70px" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Category</label>
+      <input class="form-input" id="modal-category" type="text" placeholder="e.g. Communication" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="modal-desc" type="text" placeholder="Brief description of what this prompt does" maxlength="100" />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Prompt Template</label>
+      <textarea class="form-input" id="modal-template" style="min-height:120px" placeholder="Write your prompt here. Use {{selected_text}} to insert user's input."></textarea>
+      <div class="form-hint">Available variables — click to insert:</div>
+      <div class="var-tags">
+        <span class="var-tag" onclick="insertVariable('{{selected_text}}')">{{selected_text}}</span>
+        <span class="var-tag" onclick="insertVariable('{{clipboard}}')">{{clipboard}}</span>
+        <span class="var-tag" onclick="insertVariable('{{custom_input}}')">{{custom_input}}</span>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closePromptModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="savePromptModal()">Save Prompt</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HISTORY DETAIL MODAL ═══ -->
+<div class="modal-overlay" id="history-modal">
+  <div class="modal" style="max-width:680px">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="hmodal-title">History Entry</div>
+        <div class="text-muted mt-4" id="hmodal-meta"></div>
+      </div>
+      <button class="modal-close" onclick="closeHistoryModal()">✕</button>
+    </div>
+    <div style="max-height:400px;overflow-y:auto">
+      <div class="form-label mt-8">Input</div>
+      <div class="code-block" id="hmodal-input" style="max-height:120px;white-space:pre-wrap;word-break:break-word;font-size:13px;font-family:inherit"></div>
+      <div class="form-label mt-12">Output</div>
+      <div class="code-block" id="hmodal-output" style="max-height:200px;white-space:pre-wrap;word-break:break-word;font-size:13px;font-family:inherit;color:#c9d1d9"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost btn-sm" onclick="reuseHistoryEntry()">↩ Re-run this</button>
+      <button class="btn btn-primary btn-sm" onclick="copyHistoryOutput()">📋 Copy Output</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST ═══ -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="scripts/defaults.js"></script>
+<script src="scripts/app.js"></script>
+<script src="scripts/hotkeys.js"></script>
+</body>
+</html>

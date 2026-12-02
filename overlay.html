@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Prompt Builder</title>
+  <link rel="stylesheet" href="styles/overlay.css" />
+</head>
+<body>
+
+<!-- ═══ Title Bar ═══ -->
+<div class="titlebar">
+  <div class="titlebar-left">
+    <div class="titlebar-logo">✨</div>
+    <span class="titlebar-name">AI Prompt Builder</span>
+  </div>
+  <div class="titlebar-btns">
+    <button class="titlebar-btn" onclick="openMainApp()" title="Settings">⚙️</button>
+    <button class="titlebar-btn" onclick="openMainApp()" title="History">💬</button>
+    <button class="titlebar-btn" onclick="window.close()" title="Close">✕</button>
+  </div>
+</div>
+
+<!-- ═══ Layout ═══ -->
+<div class="layout">
+
+  <!-- ─── Left Sidebar: Recipes ─── -->
+  <div class="sidebar">
+    <div class="sidebar-head">
+      <span class="sidebar-title">Recipes</span>
+      <button class="add-recipe-btn" onclick="openNewRecipeModal()" title="Add new recipe">+</button>
+    </div>
+
+    <div class="recipe-list" id="recipe-list">
+      <!-- Injected by JS -->
+    </div>
+  </div>
+
+  <!-- ─── Main Panel ─── -->
+  <div class="panel">
+
+    <!-- No config warning -->
+    <div class="no-config" id="no-config" style="display:none">
+      ⚠️ No API key. <a onclick="openMainApp()">Open Settings →</a>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions-head">
+      <span class="instructions-label">Instructions</span>
+      <button class="edit-instruction-btn" onclick="toggleEditInstructions()" id="edit-instr-btn" title="Edit instruction">✏️</button>
+    </div>
+
+    <!-- Instruction display (read mode) -->
+    <div class="instruction-display" id="instruction-display" onclick="toggleEditInstructions()">
+      Select a recipe from the left to get started.
+    </div>
+
+    <!-- Instruction edit mode -->
+    <textarea class="instruction-edit" id="instruction-edit"
+      placeholder="Type your instruction here…&#10;Use {{selected_text}} to insert the input text."
+      onblur="saveInstructionEdit()"
+    ></textarea>
+
+    <!-- Main text input area -->
+    <div class="text-input-wrapper">
+      <textarea
+        class="main-textarea"
+        id="overlay-input"
+        placeholder="Paste or type your text here…"
+        onkeydown="handleKey(event)"
+      ></textarea>
+    </div>
+
+    <!-- Parameters Row: Stacked Dropdowns + Send Button -->
+    <div class="params-and-send">
+      <div class="params-col">
+        <div class="param-group">
+          <span class="param-label">Length</span>
+          <select class="param-select" id="length-select">
+            <option value="short">⏱ Short and concise</option>
+            <option value="medium" selected>📄 Medium</option>
+            <option value="long">📃 Long and detailed</option>
+            <option value="bullets">• Bullet points</option>
+          </select>
+        </div>
+        <div class="param-group">
+          <span class="param-label">Tone</span>
+          <select class="param-select" id="tone-select">
+            <option value="professional" selected>👤 Professional</option>
+            <option value="casual">😊 Casual</option>
+            <option value="friendly">🤝 Friendly</option>
+            <option value="formal">📋 Formal</option>
+            <option value="concise">⚡ Concise</option>
+            <option value="humorous">😄 Humorous</option>
+          </select>
+        </div>
+      </div>
+      <button class="send-btn" id="send-btn" onclick="runPrompt()" title="Run (Ctrl+Enter)">▶</button>
+    </div>
+
+  </div><!-- /panel -->
+
+  <!-- ─── AI Output Overlay (slides over panel when response comes in) ─── -->
+  <div class="output-overlay" id="output-overlay">
+    <div class="output-head">
+      <span class="output-head-title" id="output-recipe-label">Response</span>
+      <div class="status-indicator" style="margin-left: auto; display: flex; align-items: center; gap: 5px; font-size: 10px; color: var(--text-3); margin-right: 10px;">
+         <div class="sdot" id="sdot"></div>
+         <span id="status-text">Ready</span>
+      </div>
+      <button class="back-btn" onclick="closeOutput()">← Back</button>
+    </div>
+    <div class="output-scroll" style="display:flex; flex-direction:column;">
+      <div class="output-section-label" style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-1);">Input</div>
+      <div class="text-input-wrapper" style="flex: 0 0 auto; max-height: 120px; overflow-y:auto; margin-bottom: 15px; cursor:text; user-select:text;">
+        <div class="main-textarea" id="output-input-text" style="white-space:pre-wrap; font-family:inherit;"></div>
+      </div>
+      
+      <div class="output-section-label" style="font-size:12px; font-weight:600; margin-bottom:6px; color:var(--text-1);">Output</div>
+      <div class="text-input-wrapper" style="flex: 1 1 auto; overflow-y:auto; margin-bottom: 0; cursor:text; user-select:text;">
+        <div class="main-textarea" id="output-text" style="white-space:pre-wrap; font-family:inherit;"></div>
+      </div>
+    </div>
+    <div class="output-actions">
+      <button class="out-btn teal" onclick="copyOutput()">📋 Copy</button>
+      <button class="out-btn" onclick="closeOutput()">✏️ Edit input</button>
+      <button class="out-btn" onclick="runPrompt()">🔄 Regenerate</button>
+    </div>
+  </div>
+
+</div><!-- /layout -->
+
+<!-- ═══ New Recipe Modal ═══ -->
+<div class="modal-overlay" id="recipe-modal">
+  <div class="modal">
+    <div class="modal-title">✨ New Recipe</div>
+
+    <div class="modal-row modal-group">
+      <div>
+        <label class="modal-label">Icon</label>
+        <input class="modal-input icon-input" id="new-icon" type="text" value="✨" maxlength="2" />
+      </div>
+      <div style="flex:1">
+        <label class="modal-label">Recipe Name</label>
+        <input class="modal-input" id="new-name" type="text" placeholder="e.g. Rephrase" maxlength="40" />
+      </div>
+    </div>
+
+    <div class="modal-group">
+      <label class="modal-label">Instructions (prompt template)</label>
+      <textarea class="modal-input" id="new-template" placeholder="e.g. Rephrase the following text in a clearer way:&#10;&#10;{{selected_text}}"></textarea>
+      <div style="font-size:11px;color:var(--text-3);margin-top:5px">
+        Use <code style="background:rgba(13,207,192,0.1);color:var(--teal);padding:1px 4px;border-radius:3px">{{selected_text}}</code> where the user's input should go.
+      </div>
+    </div>
+
+    <div class="modal-group">
+      <label class="modal-label">Category (optional)</label>
+      <input class="modal-input" id="new-category" type="text" placeholder="e.g. Writing" />
+    </div>
+
+    <div class="modal-footer">
+      <button class="modal-btn modal-btn-cancel" onclick="closeRecipeModal()">Cancel</button>
+      <button class="modal-btn modal-btn-save" onclick="saveNewRecipe()">Save Recipe</button>
+    </div>
+  </div>
+</div>
+
+<script src="scripts/defaults.js"></script>
+<script src="scripts/overlay.js"></script>
+</body>
+</html>
