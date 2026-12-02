@@ -65,8 +65,12 @@ You can switch AI providers anytime inside **Settings**. At minimum, grab an API
 Google AI Studio currently provides a **Free Tier** with **no credit card or billing account required**:
 1. Open **[Google AI Studio API Keys](https://aistudio.google.com/apikey)** and sign in with your Google account.
 2. Click **"Create API key"** (create a key in a new or existing project).
-3. Make sure your project does **not** have a Google Cloud Billing account attached (it should show **Free tier**). As long as no billing account is linked, Google **cannot charge you** — paid-only models will simply be blocked if selected.
-4. Copy the key (it starts with `AIza...`).
+3. Copy the key — newly created keys in Google AI Studio start with **`AQ`** (e.g., `AQ.…`; older legacy keys starting with `AIza…` also work).
+
+> **How to be 100% sure you won't be charged in Google AI Studio:**
+> - **Do not attach a Google Cloud Billing account** to your AI Studio project (it will stay labeled **Free tier**). Without billing linked, paid-only models simply return an error instead of charging you.
+> - You can check your exact live per-project RPM/RPD caps at **[aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)**.
+> - **Privacy note on Free Tier:** Google notes that prompts/responses on the free tier may be used to improve Google products; attaching paid billing disables that and switches the entire project to pay-as-you-go rates.
 
 ##### Which Google Gemini Models Are Free vs. Paid? (Google AI Studio Guide)
 Google AI Studio groups models into **Free of charge** (Free Tier) and **Not available on Free Tier** (Paid Only). You can also verify live limits for your project at **[aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)** or **[ai.google.dev/gemini-api/docs/pricing](https://ai.google.dev/gemini-api/docs/pricing)**.
@@ -84,7 +88,6 @@ Google AI Studio groups models into **Free of charge** (Free Tier) and **Not ava
 
 > **Important Notes on Google's Free Tier:**
 > - **How to tell in AI Studio:** Any model marked **"Free of charge"** on the Free Tier row (Hydrogen, Flash, and Flash-Lite models) works for **$0**. Frontier/Pro models (`Gemini 4 Argon`, `Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 3.1 Pro`) are **"Not available"** on the free tier and require linking a billing account.
-> - **Data trade-off:** On the Free Tier, Google may use prompts and outputs to improve its products under AI Studio terms. Linking a billing account removes that, and switches the entire project to pay-as-you-go billing.
 > - **Retired models:** Older `gemini-1.5-*` and `gemini-2.0-*` models were shut down by Google and are auto-migrated in this app.
 
 #### 💚 Option 2: OpenAI / ChatGPT *(Paid / Pay-Per-Use)*
@@ -200,6 +203,14 @@ Logitech-AI-replacement/
 | **Mouse button doesn't trigger Method B** | Confirm **Logi Options+** button action is set to exact Keystroke `Ctrl + Shift + Alt + F12`, **AutoHotkey v2** (not v1) is installed, `logi-ai-replacement.ahk` is running in your system tray, and **`start.bat`** is running on port `3000`. |
 | **`start.bat` says port 3000 is already in use** | Another local server is already using port `3000`. Close it, or edit `PORT = 3000` in `server.js` (and matching references). |
 | **Want to resize the popup window?** | Edit `WIN_SIZE=--window-size=800,736` in `open-overlay.bat`, `winArgs` in `logi-ai-replacement.ahk`, and `window.resizeTo(800, 736)` in `scripts/overlay.js`. |
+
+---
+
+## 💬 Disclaimer & Getting Help
+
+If you get stuck, run into an unexpected Windows/browser setup error, or feel confused at any step, you can open this folder in **Antigravity** (Google Antigravity) and ask it to help troubleshoot, configure your shortcuts, or customize the app for your exact workflow.
+
+> **Disclaimer:** This is an independent, community-built open-source replacement and is not affiliated with or endorsed by Logitech, Google, OpenAI, or Anthropic. Always verify your own API usage limits and billing settings directly inside your provider's dashboard.
 
 ---
 
