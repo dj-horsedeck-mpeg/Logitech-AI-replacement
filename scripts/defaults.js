@@ -77,24 +77,52 @@ const DEFAULT_PROMPTS = [
   }
 ];
 
-// Auto-migrate retired Gemini model names to current ones
-const GEMINI_MODEL_MIGRATION = {
-  'gemini-2.0-flash': 'gemini-3.5-flash',
-  'gemini-2.0-flash-lite': 'gemini-3.1-flash-lite',
-  'gemini-2.0-flash-thinking-exp': 'gemini-3.5-flash',
-  'gemini-1.5-flash': 'gemini-3.5-flash',
-  'gemini-1.5-pro': 'gemini-3.1-pro',
-  'gemini-1.5-flash-latest': 'gemini-3.5-flash',
-  'gemini-1.5-pro-latest': 'gemini-3.1-pro',
+// Auto-migrate retired or mislabeled model names to active equivalents
+const MODEL_MIGRATIONS = {
+  geminiModel: {
+    'gemini-2.0-flash': 'gemini-4-hydrogen',
+    'gemini-2.0-flash-lite': 'gemini-3.5-flash-lite',
+    'gemini-2.0-flash-thinking-exp': 'gemini-4-hydrogen',
+    'gemini-1.5-flash': 'gemini-3.5-flash',
+    'gemini-1.5-pro': 'gemini-4-hydrogen',
+    'gemini-1.5-flash-latest': 'gemini-3.5-flash',
+    'gemini-1.5-pro-latest': 'gemini-4-hydrogen',
+    'gemini-3.1-pro': 'gemini-4-hydrogen',
+  },
+  anthropicModel: {
+    'claude-3-5-sonnet-20241022': 'claude-sonnet-5-5',
+    'claude-3-5-haiku-20241022': 'claude-haiku-5-5',
+    'claude-3-opus-20240229': 'claude-opus-5-5',
+  },
+  openaiModel: {
+    'gpt-4o': 'gpt-6.2-sol',
+    'gpt-4-turbo': 'gpt-6.2-sol',
+    'gpt-3.5-turbo': 'gpt-6-luna',
+  }
 };
 
 function migrateGeminiSettings(settings) {
   if (!settings) return settings;
-  const current = settings.geminiModel;
-  if (current && GEMINI_MODEL_MIGRATION[current]) {
-    settings.geminiModel = GEMINI_MODEL_MIGRATION[current];
+  let changed = false;
+  for (const [field, map] of Object.entries(MODEL_MIGRATIONS)) {
+    const current = settings[field];
+    if (current && map[current]) {
+      console.log(`[Migration] ${field} updated: ${current} → ${map[current]}`);
+      settings[field] = map[current];
+      changed = true;
+    }
+  }
+  if (changed) {
     localStorage.setItem('logi_settings', JSON.stringify(settings));
-    console.log(`[Migration] Gemini model updated: ${current} → ${settings.geminiModel}`);
   }
   return settings;
+}
+
+function buildOpenAIRequestBody(model, messages, maxTokens) {
+  return JSON.stringify({
+    model,
+    messages,
+    stream: true,
+    max_completion_tokens: maxTokens
+  });
 }

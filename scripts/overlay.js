@@ -325,7 +325,7 @@ async function* streamOpenAI(prompt, { model, apiKey, systemPrompt, maxTokens })
   const msgs = []; if (systemPrompt) msgs.push({ role: 'system', content: systemPrompt }); msgs.push({ role: 'user', content: prompt });
   const r = await fetch('https://api.openai.com/v1/chat/completions',
     { method: 'POST', headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages: msgs, stream: true, max_tokens: maxTokens }) });
+      body: buildOpenAIRequestBody(model, msgs, maxTokens) });
   if (!r.ok) { const e = await r.json().catch(() => ({})); throw new Error(e.error?.message || `OpenAI ${r.status}`); }
   yield* parseSSE(r, j => j.choices?.[0]?.delta?.content, '[DONE]');
 }

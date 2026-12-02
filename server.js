@@ -40,7 +40,7 @@ function proxyAnthropic(req, res) {
 
     const messages = [{ role: 'user', content: prompt }];
     const reqBody = JSON.stringify({
-      model: model || 'claude-3-5-sonnet-20241022',
+      model: model || 'claude-sonnet-5-5',
       max_tokens: maxTokens || 2048,
       stream: true,
       messages,

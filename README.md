@@ -61,23 +61,47 @@ git clone https://github.com/dj-horsedeck-mpeg/Logitech-AI-replacement.git
 
 You can switch AI providers anytime inside **Settings**. At minimum, grab an API key from **one** provider below:
 
-#### 🌟 Option 1: Google Gemini — **FREE Right Now (Recommended)**
-Google AI Studio currently provides a **free tier** with no credit card required:
+#### 🌟 Option 1: Google Gemini — **FREE Tier Available (Recommended)**
+Google AI Studio currently provides a **Free Tier** with **no credit card or billing account required**:
 1. Open **[Google AI Studio API Keys](https://aistudio.google.com/apikey)** and sign in with your Google account.
 2. Click **"Create API key"** (create a key in a new or existing project).
-3. Copy the key (it starts with `AIza...`).
-4. Recommended model in Settings: **`Gemini 3.5 Flash (Free · Recommended)`** (also includes `Gemini 3.1 Flash-Lite` and `Gemini 3.1 Pro`).
+3. Make sure your project does **not** have a Google Cloud Billing account attached (it should show **Free tier**). As long as no billing account is linked, Google **cannot charge you** — paid-only models will simply be blocked if selected.
+4. Copy the key (it starts with `AIza...`).
 
-> **Note on Google's Free Tier:** Google enforces free-tier rate limits (requests per minute/day) and prompts on the free tier may be used by Google per their AI Studio terms. No billing account is required.
+##### Which Google Gemini Models Are Free vs. Paid? (Google AI Studio Guide)
+Google AI Studio groups models into **Free of charge** (Free Tier) and **Not available on Free Tier** (Paid Only). You can also verify live limits for your project at **[aistudio.google.com/rate-limit](https://aistudio.google.com/rate-limit)** or **[ai.google.dev/gemini-api/docs/pricing](https://ai.google.dev/gemini-api/docs/pricing)**.
+
+| Model in Settings | API Model ID | Tier | Best For |
+|---|---|---|---|
+| **Gemini 4 Hydrogen** *(Default)* | `gemini-4-hydrogen` | ✅ **Free Tier** | Best overall everyday prompts, writing & coding |
+| **Gemini 3.8 Flash** | `gemini-3.8-flash` | ✅ **Free Tier** | Fast general tasks & multi-step prompts |
+| **Gemini 3.5 Flash** | `gemini-3.5-flash` | ✅ **Free Tier** | Reliable, fast everyday tasks |
+| **Gemini 3.5 Flash-Lite** | `gemini-3.5-flash-lite` | ✅ **Free Tier** | Ultra-fast, lightweight rewrites & summaries |
+| **Gemini 3.1 Flash-Lite** | `gemini-3.1-flash-lite` | ✅ **Free Tier** | Lightweight, high-throughput tasks |
+| **Gemini 4 Argon** | `gemini-4-argon` | 💳 **Paid Only** | Requires linked billing account in AI Studio |
+| **Gemini 4 Carbon** | `gemini-4-carbon` | 💳 **Paid Only** | Heavy flagship reasoning (billing required) |
+| **Gemini 4 Neon** | `gemini-4-neon` | 💳 **Paid Only** | Frontier end-to-end tasks (billing required) |
+
+> **Important Notes on Google's Free Tier:**
+> - **How to tell in AI Studio:** Any model marked **"Free of charge"** on the Free Tier row (Hydrogen, Flash, and Flash-Lite models) works for **$0**. Frontier/Pro models (`Gemini 4 Argon`, `Gemini 4 Carbon`, `Gemini 4 Neon`, `Gemini 3.1 Pro`) are **"Not available"** on the free tier and require linking a billing account.
+> - **Data trade-off:** On the Free Tier, Google may use prompts and outputs to improve its products under AI Studio terms. Linking a billing account removes that, and switches the entire project to pay-as-you-go billing.
+> - **Retired models:** Older `gemini-1.5-*` and `gemini-2.0-*` models were shut down by Google and are auto-migrated in this app.
 
 #### 💚 Option 2: OpenAI / ChatGPT *(Paid / Pay-Per-Use)*
-1. Go to **[platform.openai.com/api-keys](https://platform.openai.com/api-keys)**.
-2. Create a new secret key (`sk-...`).
-3. Ensure your OpenAI API account has credits. Supports **GPT-4o Mini**, **GPT-4o**, **GPT-4 Turbo**, and **GPT-3.5 Turbo**.
+1. Go to **[platform.openai.com/api-keys](https://platform.openai.com/api-keys)** and create a secret key (`sk-...`).
+2. Requires a paid OpenAI API account with credits. Supported models in Settings:
+   - **GPT-6 Luna** (`gpt-6-luna`) — Cheapest & fastest *(recommended replacement for retiring `gpt-4o-mini`)*
+   - **GPT-6.1 Terra** (`gpt-6.1-terra`) — Balanced everyday writing
+   - **GPT-6.2 Sol** (`gpt-6.2-sol`) — Strong reasoning & quality
+   - **GPT-6.2 Astra** (`gpt-6.2-astra`) — Flagship
+   - **GPT-4o Mini** (`gpt-4o-mini`) — Legacy *(scheduled for API retirement Jan 14, 2027)*
 
 #### 🟠 Option 3: Anthropic / Claude *(Paid / Requires Node.js)*
 1. Go to **[console.anthropic.com](https://console.anthropic.com/)** and create an API key (`sk-ant-...`).
-2. Requires running **`start.bat` with Node.js installed** (`server.js` acts as the local CORS proxy for Anthropic's API). Supports **Claude 3.5 Sonnet**, **Claude 3.5 Haiku**, and **Claude 3 Opus**.
+2. Requires running **`start.bat` with Node.js installed** (`server.js` acts as the local CORS proxy for Anthropic's API). Supported models in Settings:
+   - **Claude Sonnet 5.5** (`claude-sonnet-5-5`) — Best overall balance
+   - **Claude Haiku 5.5** (`claude-haiku-5-5`) — Fast & lowest cost
+   - **Claude Opus 5.5** (`claude-opus-5-5`) — Most powerful
 
 ---
 
@@ -154,7 +178,7 @@ Logitech-AI-replacement/
 ├── LICENSE                  # MIT License
 ├── README.md                # This guide
 ├── scripts/
-│   ├── defaults.js          # Shared starter recipes & Gemini model migration helper
+│   ├── defaults.js          # Shared starter recipes, OpenAI payload helper & model migrations
 │   ├── app.js               # Full app logic & streaming clients
 │   ├── overlay.js           # Compact popup logic
 │   └── hotkeys.js           # Custom AutoHotkey v2 script generator
@@ -170,7 +194,7 @@ Logitech-AI-replacement/
 | Problem | Fix |
 |---|---|
 | **Overlay says `No API key` even though I saved it in my main browser** | Click the **⚙️** icon inside the **popup window itself** and save your key there. The popup uses a separate mini browser profile (`%TEMP%\logi-overlay-profile`) to keep its compact window size. |
-| **Model error / 404 Not Found with Gemini** | Use **`Gemini 3.5 Flash`**, **`Gemini 3.1 Flash-Lite`**, or **`Gemini 3.1 Pro`** in Settings (older Gemini 1.5/2.0 models were retired by Google). Saved legacy settings auto-migrate when loaded. |
+| **Model error / 404 or billing error with Gemini** | Switch to a Free Tier model (**`Gemini 4 Hydrogen`**, **`Gemini 3.8 Flash`**, **`Gemini 3.5 Flash`**, or **Flash-Lite**). `Gemini 4 Argon`/`Carbon`/`Neon` and `Pro` models require paid billing in Google AI Studio. |
 | **Anthropic / Claude fails to connect** | Anthropic does not allow direct browser calls (CORS). Install **Node.js** and start the app using **`start.bat`** so `server.js` proxies Anthropic requests on port `3000`. |
 | **Popup opens full-screen instead of compact** | Close the popup, delete `%TEMP%\logi-overlay-profile` (or `%TEMP%\logi-overlay-profile-edge`), then re-open via `open-overlay.bat`. |
 | **Mouse button doesn't trigger Method B** | Confirm **Logi Options+** button action is set to exact Keystroke `Ctrl + Shift + Alt + F12`, **AutoHotkey v2** (not v1) is installed, `logi-ai-replacement.ahk` is running in your system tray, and **`start.bat`** is running on port `3000`. |

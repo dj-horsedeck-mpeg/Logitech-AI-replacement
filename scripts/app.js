@@ -10,9 +10,9 @@ let state = {
   history: [],
   settings: {
     provider: 'gemini',
-    geminiKey: '', geminiModel: 'gemini-3.5-flash',
-    openaiKey: '', openaiModel: 'gpt-4o-mini',
-    anthropicKey: '', anthropicModel: 'claude-3-5-sonnet-20241022',
+    geminiKey: '', geminiModel: 'gemini-4-hydrogen',
+    openaiKey: '', openaiModel: 'gpt-6-luna',
+    anthropicKey: '', anthropicModel: 'claude-sonnet-5-5',
     systemPrompt: '',
     maxTokens: 2048
   },
@@ -390,7 +390,7 @@ async function* streamOpenAI(prompt, { model, apiKey, systemPrompt, maxTokens })
   const resp = await fetch('https://api.openai.com/v1/chat/completions', {
     method: 'POST',
     headers: { 'Authorization': `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model, messages, stream: true, max_tokens: maxTokens })
+    body: buildOpenAIRequestBody(model, messages, maxTokens)
   });
 
   if (!resp.ok) {
@@ -540,11 +540,13 @@ function loadSettingsUI() {
   migrateGeminiModel();
   const s = state.settings;
   document.getElementById('gemini-key').value = s.geminiKey || '';
-  document.getElementById('gemini-model').value = s.geminiModel || 'gemini-3.5-flash';
   document.getElementById('openai-key').value = s.openaiKey || '';
-  document.getElementById('openai-model').value = s.openaiModel || 'gpt-4o-mini';
   document.getElementById('anthropic-key').value = s.anthropicKey || '';
-  document.getElementById('anthropic-model').value = s.anthropicModel || 'claude-3-5-sonnet-20241022';
+  [['gemini-model', 'geminiModel'], ['openai-model', 'openaiModel'], ['anthropic-model', 'anthropicModel']].forEach(([id, key]) => {
+    const el = document.getElementById(id);
+    if (s[key]) el.value = s[key];
+    if (!el.value) { el.selectedIndex = 0; s[key] = el.value; }
+  });
   document.getElementById('system-prompt').value = s.systemPrompt || '';
   document.getElementById('max-tokens').value = s.maxTokens || 2048;
   selectProvider(s.provider || 'gemini', false);

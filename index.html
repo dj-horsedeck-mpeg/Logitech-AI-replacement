@@ -241,7 +241,7 @@
             <span class="alert-icon">✅</span>
             <div class="alert-body">
               <strong>Start for Free — No Payment Needed</strong>
-              Google Gemini (Gemini 3.5 Flash) offers a free tier with generous rate limits.
+              Google Gemini offers a free tier on <b>Gemini 4 Hydrogen</b>, <b>3.8 Flash</b>, <b>3.5 Flash</b>, and <b>Flash-Lite</b> models.
               Get your free API key at <a href="https://aistudio.google.com/apikey" target="_blank">aistudio.google.com</a> — no credit card required.
             </div>
           </div>
@@ -288,10 +288,16 @@
             <div class="form-group">
               <label class="form-label">Model</label>
               <select class="form-select" id="gemini-model">
-                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Free · Recommended)</option>
-                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Free · Fast)</option>
-                <option value="gemini-3.1-pro">Gemini 3.1 Pro (Free · Advanced)</option>
+                <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (Free Tier · Recommended)</option>
+                <option value="gemini-3.8-flash">Gemini 3.8 Flash (Free Tier · Fast)</option>
+                <option value="gemini-3.5-flash">Gemini 3.5 Flash (Free Tier)</option>
+                <option value="gemini-3.5-flash-lite">Gemini 3.5 Flash-Lite (Free Tier · Ultra-Fast)</option>
+                <option value="gemini-3.1-flash-lite">Gemini 3.1 Flash-Lite (Free Tier · Lightweight)</option>
+                <option value="gemini-4-argon">Gemini 4 Argon (Paid Only · Billing Required)</option>
+                <option value="gemini-4-carbon">Gemini 4 Carbon (Paid Only · Billing Required)</option>
+                <option value="gemini-4-neon">Gemini 4 Neon (Paid Only · Billing Required)</option>
               </select>
+              <div class="form-hint">Free Tier models cost $0 without a linked billing account. Paid Only models require billing enabled in Google AI Studio.</div>
             </div>
           </div>
 
@@ -302,7 +308,7 @@
               <span class="alert-icon">🔑</span>
               <div class="alert-body">
                 Get your API key at <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a>.
-                GPT-4o mini costs roughly $0.0001 per prompt — very affordable.
+                Requires a paid API account with credits (<b>GPT-6 Luna</b> is the fastest, lowest-cost option).
               </div>
             </div>
             <div class="form-group">
@@ -315,10 +321,11 @@
             <div class="form-group">
               <label class="form-label">Model</label>
               <select class="form-select" id="openai-model">
-                <option value="gpt-4o-mini">GPT-4o Mini (Cheapest · Fast)</option>
-                <option value="gpt-4o">GPT-4o (Best Quality)</option>
-                <option value="gpt-4-turbo">GPT-4 Turbo</option>
-                <option value="gpt-3.5-turbo">GPT-3.5 Turbo (Cheapest)</option>
+                <option value="gpt-6-luna">GPT-6 Luna (Paid · Cheapest &amp; Fast)</option>
+                <option value="gpt-6.1-terra">GPT-6.1 Terra (Paid · Balanced)</option>
+                <option value="gpt-6.2-sol">GPT-6.2 Sol (Paid · Reasoning)</option>
+                <option value="gpt-6.2-astra">GPT-6.2 Astra (Paid · Flagship)</option>
+                <option value="gpt-4o-mini">GPT-4o Mini (Paid · Legacy)</option>
               </select>
             </div>
           </div>
@@ -343,9 +350,9 @@
             <div class="form-group">
               <label class="form-label">Model</label>
               <select class="form-select" id="anthropic-model">
-                <option value="claude-3-5-sonnet-20241022">Claude 3.5 Sonnet (Best)</option>
-                <option value="claude-3-5-haiku-20241022">Claude 3.5 Haiku (Fast · Cheaper)</option>
-                <option value="claude-3-opus-20240229">Claude 3 Opus (Most Powerful)</option>
+                <option value="claude-sonnet-5-5">Claude Sonnet 5.5 (Paid · Best Overall)</option>
+                <option value="claude-haiku-5-5">Claude Haiku 5.5 (Paid · Fast &amp; Cheapest)</option>
+                <option value="claude-opus-5-5">Claude Opus 5.5 (Paid · Most Powerful)</option>
               </select>
             </div>
           </div>
